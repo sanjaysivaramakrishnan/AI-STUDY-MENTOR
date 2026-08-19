@@ -1,0 +1,9 @@
+# Byte-compiled
+__pycache__/
+*.py[cod]
+
+# Environment
+.env
+
+# Test artifacts
+test_data.json

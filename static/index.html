@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Mentor — Adaptive Learning</title>
+    <meta name="description" content="Upload study materials, get AI-powered summaries, adaptive quizzes, and personalized follow-up questions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- ── Header ─────────────────────────── -->
+    <header id="app-header">
+        <div class="header-left">
+            <span class="logo-icon">🎓</span>
+            <h1>AI Study Mentor</h1>
+        </div>
+        <div class="steps" id="steps-bar">
+            <div class="step active" data-step="1"><span class="step-num">1</span><span class="step-lbl">Upload</span></div>
+            <div class="step-line"></div>
+            <div class="step" data-step="2"><span class="step-num">2</span><span class="step-lbl">Learn</span></div>
+            <div class="step-line"></div>
+            <div class="step" data-step="3"><span class="step-num">3</span><span class="step-lbl">Quiz</span></div>
+            <div class="step-line"></div>
+            <div class="step" data-step="4"><span class="step-num">4</span><span class="step-lbl">Review</span></div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ── Screen 1: Upload ──────────────── -->
+        <section id="screen-upload" class="screen active">
+            <div class="upload-container">
+                <h2>What are you studying today?</h2>
+                <p class="subtitle">Upload a PDF or paste your notes — your AI mentor will take it from here.</p>
+
+                <div class="input-tabs">
+                    <button class="tab-btn active" data-tab="pdf" id="tab-pdf">📄 Upload PDF</button>
+                    <button class="tab-btn" data-tab="text" id="tab-text">📝 Paste Notes</button>
+                </div>
+
+                <div class="tab-content active" id="tab-content-pdf">
+                    <div class="drop-zone" id="drop-zone">
+                        <div class="drop-icon">📄</div>
+                        <p class="drop-text">Drag & drop your PDF here</p>
+                        <p class="drop-hint">or click to browse</p>
+                        <input type="file" id="file-input" accept=".pdf" hidden>
+                    </div>
+                    <div class="file-info" id="file-info" style="display:none;">
+                        <span class="file-name" id="file-name"></span>
+                        <button class="btn-clear" id="btn-clear-file">✕</button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-content-text">
+                    <textarea id="text-input" placeholder="Paste your study notes, textbook content, or lecture transcript here...&#10;&#10;Tip: The more content you provide, the better the quiz and summary will be." rows="10"></textarea>
+                </div>
+
+                <button class="btn-primary" id="btn-analyze" disabled>
+                    <span class="btn-text">Analyze & Generate Quiz</span>
+                    <span class="btn-icon">→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ── Screen: Loading ───────────────── -->
+        <section id="screen-loading" class="screen">
+            <div class="loading-container">
+                <div class="loader-ring"></div>
+                <h2 id="loading-title">Analyzing your material...</h2>
+                <p class="loading-steps" id="loading-status">Extracting text and building knowledge base</p>
+                <div class="loading-phases">
+                    <div class="phase" id="phase-extract"><span class="phase-icon">⏳</span> Extracting text</div>
+                    <div class="phase" id="phase-chunk"><span class="phase-icon">⏳</span> Chunking & embedding</div>
+                    <div class="phase" id="phase-analyze"><span class="phase-icon">⏳</span> AI generating summary & quiz</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Screen 2: Summary & Concepts ──── -->
+        <section id="screen-summary" class="screen">
+            <div class="summary-container">
+                <div class="summary-header">
+                    <h2>📚 Study Summary</h2>
+                    <div class="session-badge" id="session-badge"></div>
+                </div>
+
+                <div class="summary-card" id="summary-text"></div>
+
+                <h3>🔑 Key Concepts</h3>
+                <div class="concepts-grid" id="concepts-grid"></div>
+
+                <div class="summary-actions">
+                    <button class="btn-primary" id="btn-start-quiz">
+                        <span class="btn-text">Take the Quiz</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                    <button class="btn-secondary" id="btn-ask-question">
+                        <span class="btn-text">💬 Ask a Question</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Q&A panel (slides in) -->
+            <div class="qa-panel" id="qa-panel" style="display:none;">
+                <div class="qa-header">
+                    <h3>💬 Ask Your Mentor</h3>
+                    <button class="btn-close" id="btn-close-qa">✕</button>
+                </div>
+                <div class="qa-messages" id="qa-messages"></div>
+                <div class="qa-input-row">
+                    <input type="text" id="qa-input" placeholder="Ask anything about the material...">
+                    <button class="btn-send" id="btn-send-qa">Send</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Screen 3: Quiz ────────────────── -->
+        <section id="screen-quiz" class="screen">
+            <div class="quiz-container">
+                <div class="quiz-header">
+                    <h2 id="quiz-title">📝 Quiz</h2>
+                    <div class="quiz-progress">
+                        <span id="quiz-progress-text">Question 1 of 5</span>
+                        <div class="progress-bar"><div class="progress-fill" id="quiz-progress-fill"></div></div>
+                    </div>
+                </div>
+
+                <div class="quiz-concept-badge" id="quiz-concept-badge"></div>
+
+                <div class="question-card" id="question-card">
+                    <p class="question-text" id="question-text"></p>
+                    <div class="options-list" id="options-list"></div>
+                </div>
+
+                <div class="quiz-nav">
+                    <button class="btn-secondary" id="btn-prev-q" disabled>← Previous</button>
+                    <button class="btn-primary" id="btn-next-q">Next →</button>
+                    <button class="btn-primary btn-submit" id="btn-submit-quiz" style="display:none;">Submit Quiz ✓</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Screen 4: Results ─────────────── -->
+        <section id="screen-results" class="screen">
+            <div class="results-container">
+                <div class="score-card" id="score-card">
+                    <div class="score-circle" id="score-circle">
+                        <span class="score-num" id="score-num">0</span>
+                        <span class="score-den" id="score-den">/5</span>
+                    </div>
+                    <h2 id="score-message">Keep going!</h2>
+                    <p class="score-subtitle" id="score-subtitle"></p>
+                </div>
+
+                <div class="results-list" id="results-list"></div>
+
+                <div class="results-actions" id="results-actions">
+                    <button class="btn-primary" id="btn-followup" style="display:none;">
+                        <span class="btn-text">🔄 Try Follow-up Questions</span>
+                    </button>
+                    <button class="btn-secondary" id="btn-back-summary">← Back to Summary</button>
+                    <button class="btn-secondary" id="btn-start-over">🔄 Start Over</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── Error Toast ───────────────────── -->
+    <div class="toast" id="toast" style="display:none;">
+        <span class="toast-icon">⚠️</span>
+        <span class="toast-msg" id="toast-msg"></span>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
