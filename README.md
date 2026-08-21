@@ -23,7 +23,7 @@ PDF / Notes → Text Extraction → Chunking → Embeddings → ChromaDB
 ### Tech Stack
 - **Backend**: Python + FastAPI
 - **RAG Pipeline**: ChromaDB (vector store) + Gemini Embeddings (`text-embedding-004`)
-- **LLM**: Google Gemini 2.5 Flash
+- **LLM**: Google Gemini 3.5 Flash
 - **PDF Parsing**: PyMuPDF
 - **Frontend**: Vanilla HTML/CSS/JS (no framework)
 
