@@ -1,3 +1,6 @@
+import os
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
+
 import google.generativeai as genai
 import chromadb
 
@@ -74,7 +77,7 @@ class GeminiEmbedder(chromadb.EmbeddingFunction):
             batch = input[i : i + batch_size]
             for text in batch:
                 result = genai.embed_content(
-                    model="models/gemini-embedding-001",
+                    model="models/gemini-embedding-001", 
                     content=text,
                     task_type="retrieval_document",
                 )
@@ -109,7 +112,7 @@ class StudyRAG:
         return {"num_chunks": len(chunks), "collection_name": collection_name}
 
     def retrieve(self, collection_name: str, query: str, n_results: int = 5) -> list:
-        
+           
         collection = self.client.get_collection(
             name=collection_name,
             embedding_function=self.embedder,
@@ -120,7 +123,7 @@ class StudyRAG:
             return []
 
         query_result = genai.embed_content(
-            model="models/gemini-embedding-001",
+            model="models/gemini-embedding-001",  # text-embedding-004
             content=query,
             task_type="retrieval_query",
         )

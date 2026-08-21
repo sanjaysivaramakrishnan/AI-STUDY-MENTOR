@@ -9,18 +9,18 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 import google.generativeai as genai
+
 import fitz  
 
 from prompts import ANALYZE_PROMPT, EVALUATE_PROMPT, FOLLOWUP_PROMPT, QA_PROMPT
 from rag import StudyRAG
 
-# environment variable
+# environment variables
 load_dotenv()
 
+# Gemini — used for embeddings (rag.py) and all LLM generation
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
 genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-2.5-flash")
 
 
 rag = StudyRAG()
@@ -73,11 +73,16 @@ def extract_pdf_text(file_bytes: bytes) -> str:
 
 
 def call_gemini_json(prompt: str, temperature: float = 0.7) -> dict:
+    """Call Gemini 3.6 Flash and parse JSON response."""
+    model = genai.GenerativeModel(
+        "gemini-3.6-flash",
+        system_instruction="You are an expert educational AI tutor. Always respond with valid JSON.",
+    )
     response = model.generate_content(
         prompt,
-        generation_config=genai.GenerationConfig(
-            response_mime_type="application/json",
+        generation_config=genai.types.GenerationConfig(
             temperature=temperature,
+            response_mime_type="application/json",
         ),
     )
     return json.loads(response.text)
@@ -165,7 +170,7 @@ async def analyze(input: TextInput):
     if not context:
         raise HTTPException(400, "No content found. Please re-upload.")
 
-    # Cap context to avoid token limits (though Gemini 2.5 Flash handles 1M)
+    # Cap context to avoid token limits (though Gemini 3.6 Flash handles 1M)
     context = context[:40000]
 
     prompt = ANALYZE_PROMPT.format(context=context)
